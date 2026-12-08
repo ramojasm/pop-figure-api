@@ -2,11 +2,13 @@
   "name": "pop-figure-api",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "REST API for a Pop figure catalog",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
+    "db:migrate": "npx auth@latest migrate --config ./src/auth.js --yes",
     "test": "node --test"
   },
   "engines": {
@@ -14,6 +16,8 @@
   },
   "dependencies": {
     "@better-auth/infra": "^0.4.35",
-    "express": "^5.1.0"
+    "better-auth": "^1.7.30",
+    "express": "^5.1.0",
+    "pg": "^8.23.1"
   }
 }

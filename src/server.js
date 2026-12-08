@@ -1,11 +1,15 @@
-const express = require("express");
-const fs = require("node:fs/promises");
-const path = require("node:path");
+import express from "express";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
+import { auth } from "./auth.js";
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const dataFile = path.join(__dirname, "..", "data", "figures.json");
+const dataFile = fileURLToPath(new URL("../data/figures.json", import.meta.url));
 
+app.all("/api/auth/*splat", toNodeHandler(auth));
 app.use(express.json());
 
 let figures = [];
@@ -62,6 +66,16 @@ function normalizeFigure(input) {
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
+});
+
+app.get("/login", (_req, res) => {
+  res.sendFile(fileURLToPath(new URL("./login.html", import.meta.url)));
+});
+
+app.use("/figures", async (req, res, next) => {
+  const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
+  if (!session) return res.status(401).json({ error: "Authentication required" });
+  return next();
 });
 
 app.get("/figures", (req, res) => {
@@ -144,7 +158,9 @@ app.use((error, _req, res, _next) => {
   res.status(500).json({ error: "Internal server error" });
 });
 
-if (require.main === module) {
+export { app, validateFigure, normalizeFigure };
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   loadFigures()
     .then(() => app.listen(port, () => console.log(`Pop figure API listening on port ${port}`)))
     .catch((error) => {
@@ -152,5 +168,3 @@ if (require.main === module) {
       process.exitCode = 1;
     });
 }
-
-module.exports = { app, validateFigure, normalizeFigure };
