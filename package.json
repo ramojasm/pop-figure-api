@@ -13,6 +13,7 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@better-auth/infra": "^0.4.35",
     "express": "^5.1.0"
   }
 }
